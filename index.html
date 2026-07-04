@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Petit Appétit · Menus bébé</title>
+  <style>
+    :root {
+      --green: #4caf50;
+      --green-light: #e8f5e9;
+      --orange: #ff9800;
+      --blue: #1976d2;
+      --gray: #f5f5f5;
+      --text: #333;
+      --border: #e0e0e0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--gray); color: var(--text); padding-bottom: 100px; }
+    header { background: white; border-bottom: 1px solid var(--border); padding: 16px 20px; position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; }
+    header h1 { font-size: 20px; font-weight: 700; color: var(--green); }
+    header .subtitle { font-size: 12px; color: #888; }
+    .container { max-width: 800px; margin: 0 auto; padding: 16px; }
+
+    .week-banner { background: var(--green); color: white; padding: 12px 16px; border-radius: 12px; margin-bottom: 20px; font-weight: 600; font-size: 14px; }
+    .days-nav { display: flex; gap: 6px; margin-bottom: 20px; overflow-x: auto; padding-bottom: 4px; }
+    .day-btn { flex-shrink: 0; padding: 8px 16px; border-radius: 20px; border: 2px solid var(--border); background: white; cursor: pointer; font-size: 13px; font-weight: 600; transition: all .15s; }
+    .day-btn.active { border-color: var(--green); background: var(--green-light); color: var(--green); }
+    .day-btn.has-selections { border-color: var(--orange); background: #fff3e0; color: var(--orange); }
+    .day-btn.complete { border-color: var(--green); background: var(--green-light); color: var(--green); }
+
+    .meal-section { margin-bottom: 20px; }
+    .meal-header { font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: #888; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+    .meal-header .icon { font-size: 18px; }
+    .recipe-card { background: white; border-radius: 12px; border: 2px solid var(--border); padding: 14px 16px; margin-bottom: 10px; cursor: pointer; transition: all .15s; position: relative; }
+    .recipe-card.selected { border-color: var(--green); background: var(--green-light); }
+    .recipe-card .top { display: flex; align-items: center; gap: 10px; }
+    .recipe-card .checkbox { width: 22px; height: 22px; border-radius: 6px; border: 2px solid #ccc; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all .15s; font-size: 14px; color: white; }
+    .recipe-card.selected .checkbox { border-color: var(--green); background: var(--green); }
+    .recipe-card .info { flex: 1; }
+    .recipe-card .name { font-weight: 600; font-size: 15px; }
+    .recipe-card .meta { font-size: 12px; color: #888; margin-top: 2px; }
+    .recipe-card .protein-tag { font-size: 11px; background: #e3f2fd; color: var(--blue); padding: 2px 8px; border-radius: 10px; font-weight: 600; }
+    .recipe-card .description { font-size: 13px; color: #666; margin-top: 6px; display: none; }
+    .recipe-card .description.show { display: block; }
+    .recipe-card .expand { font-size: 12px; color: var(--blue); cursor: pointer; margin-top: 4px; }
+
+    .validation-bar { position: fixed; bottom: 0; left: 0; right: 0; background: white; border-top: 2px solid var(--border); padding: 12px 20px; display: flex; gap: 12px; align-items: center; z-index: 200; }
+    .validation-bar .count { font-weight: 700; font-size: 16px; color: var(--green); flex-shrink: 0; }
+    .validation-bar .details { font-size: 13px; color: #888; flex: 1; }
+    .btn { padding: 12px 24px; border-radius: 10px; border: none; font-weight: 700; font-size: 14px; cursor: pointer; transition: all .15s; }
+    .btn-primary { background: var(--green); color: white; }
+    .btn-primary:hover { background: #388e3c; }
+    .btn-primary:disabled { background: #ccc; cursor: not-allowed; }
+    .btn-secondary { background: var(--gray); color: var(--text); }
+    .btn-secondary:hover { background: #e0e0e0; }
+
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 300; align-items: center; justify-content: center; padding: 20px; }
+    .modal-overlay.show { display: flex; }
+    .modal { background: white; border-radius: 16px; max-width: 600px; width: 100%; max-height: 80vh; overflow-y: auto; padding: 24px; }
+    .modal h2 { font-size: 20px; margin-bottom: 16px; }
+    .modal .close { float: right; background: none; border: none; font-size: 24px; cursor: pointer; color: #888; }
+
+    .shopping-list { list-style: none; }
+    .shopping-list li { padding: 10px 0; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .shopping-list li:last-child { border-bottom: none; }
+    .shopping-list .qty { font-weight: 600; }
+
+    .empty-state { text-align: center; padding: 40px 20px; color: #888; }
+    .empty-state .emoji { font-size: 48px; margin-bottom: 12px; }
+    .empty-state p { font-size: 14px; }
+
+    .protein-legend { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .protein-legend span { font-size: 11px; padding: 3px 10px; border-radius: 10px; background: #e3f2fd; color: var(--blue); font-weight: 600; }
+
+    /* Save indicator */
+    .saved-indicator { font-size: 12px; color: var(--green); opacity: 0; transition: opacity .3s; }
+    .saved-indicator.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>🥣 Petit Appétit</h1>
+    <div class="subtitle">Menus pour bébé (2 ans) · La Fourche</div>
+  </div>
+  <div>
+    <span class="saved-indicator" id="savedIndicator">✓ Sauvegardé</span>
+  </div>
+</header>
+
+<div class="container">
+  <div class="week-banner" id="weekBanner">📅 Semaine en cours</div>
+
+  <div class="days-nav" id="daysNav"></div>
+
+  <div id="proteinLegend" class="protein-legend"></div>
+
+  <div id="mealsContainer"></div>
+</div>
+
+<div class="validation-bar">
+  <div>
+    <div class="count" id="selectedCount">0 recette</div>
+    <div class="details" id="selectedDetails">Cliquez sur une recette pour la sélectionner</div>
+  </div>
+  <button class="btn btn-primary" id="showListBtn" disabled>🛒 Voir la liste</button>
+</div>
+
+<!-- Modal liste de courses -->
+<div class="modal-overlay" id="listModal">
+  <div class="modal">
+    <button class="close" id="closeModalBtn">&times;</button>
+    <h2>🛒 Votre liste de courses</h2>
+    <div id="listContent"></div>
+  </div>
+</div>
+
+<script>
+// ====== DONNÉES ======
+const RECIPES = [];
+</script>
+<script src="recipes.js"></script>
+<script>
+// ====== APP ======
+const STORAGE_KEY = 'petit_appetit_selections';
+const WEEK_ID = 1;
+
+// --- État ---
+let state = loadState();
+let currentDay = 'lundi';
+
+// --- Persistance ---
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      // Migrate: ensure all days exist
+      const days = ['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'];
+      days.forEach(d => { if (!parsed[d]) parsed[d] = []; });
+      return parsed;
+    }
+  } catch(e) {}
+  return { lundi:[], mardi:[], mercredi:[], jeudi:[], vendredi:[], samedi:[], dimanche:[] };
+}
+
+function saveState(showIndicator = true) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  if (showIndicator) {
+    const el = document.getElementById('savedIndicator');
+    el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), 1500);
+  }
+  updateUI();
+}
+
+// --- Helper ---
+function getRecipesByDay(day) {
+  // Midi: protéine animale requise, Soir: pas de protéine animale
+  return state[day] || [];
+}
+
+function toggleRecipe(day, recipeId) {
+  if (!state[day]) state[day] = [];
+  const idx = state[day].indexOf(recipeId);
+  if (idx >= 0) {
+    state[day].splice(idx, 1);
+  } else {
+    state[day].push(recipeId);
+  }
+  saveState();
+}
+
+function isSelected(day, recipeId) {
+  return state[day] && state[day].includes(recipeId);
+}
+
+function getDayRecipes() {
+  return getRecipesByDay(currentDay);
+}
+
+// --- Vérifications ---
+function getDayValidation(day) {
+  const selected = state[day] || [];
+  const recipes = RECIPES.filter(r => selected.includes(r.id));
+  const midi = recipes.filter(r => r.meal === 'midi');
+  const soir = recipes.filter(r => r.meal === 'soir');
+
+  const proteins = [...new Set(midi.map(r => r.protein))];
+  const hasProtein = midi.length > 0;
+  const hasDinner = soir.length > 0;
+
+  return {
+    total: selected.length,
+    midi: midi.length,
+    soir: soir.length,
+    hasProtein,
+    hasDinner,
+    proteinCount: proteins.length,
+    proteins
+  };
+}
+
+function getWeekValidation() {
+  const days = ['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'];
+  let allProteins = [];
+  let completedDays = 0;
+  let totalRecipes = 0;
+
+  days.forEach(day => {
+    const v = getDayValidation(day);
+    totalRecipes += v.total;
+    if (v.hasProtein && v.hasDinner) completedDays++;
+    allProteins.push(...v.proteins);
+  });
+
+  const uniqueProteins = [...new Set(allProteins)];
+  return { totalRecipes, completedDays, uniqueProteins, proteinCount: uniqueProteins.length };
+}
+
+// --- Rendu ---
+function renderDaysNav() {
+  const container = document.getElementById('daysNav');
+  const days = ['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'];
+  container.innerHTML = days.map(day => {
+    const v = getDayValidation(day);
+    let cls = 'day-btn';
+    if (day === currentDay) cls += ' active';
+    if (v.hasProtein && v.hasDinner) cls += ' complete';
+    else if (v.total > 0) cls += ' has-selections';
+    const emoji = v.hasProtein && v.hasDinner ? '✅' : v.total > 0 ? '🔶' : '○';
+    return `<button class="${cls}" data-day="${day}">${emoji} ${day.charAt(0).toUpperCase() + day.slice(1)}</button>`;
+  }).join('');
+
+  container.querySelectorAll('.day-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      currentDay = btn.dataset.day;
+      renderAll();
+    });
+  });
+}
+
+function renderProteinLegend() {
+  // Show legend of protein variety this week
+  const week = getWeekValidation();
+  const container = document.getElementById('proteinLegend');
+  if (week.uniqueProteins.length === 0) {
+    container.innerHTML = '';
+    return;
+  }
+  const labels = {
+    poulet: '🐔 Poulet', boeuf: '🐄 Bœuf', veau: '🐄 Veau',
+    dinde: '🦃 Dinde', cabillaud: '🐟 Cabillaud', saumon: '🐟 Saumon',
+    colin: '🐟 Colin', merlu: '🐟 Merlu', oeuf: '🥚 Œuf',
+    agneau: '🐑 Agneau'
+  };
+  container.innerHTML = 'Protéines de la semaine : ' +
+    week.uniqueProteins.map(p => `<span>${labels[p] || p}</span>`).join('');
+}
+
+function renderMeals() {
+  const container = document.getElementById('mealsContainer');
+  const midiRecipes = RECIPES.filter(r => r.meal === 'midi');
+  const soirRecipes = RECIPES.filter(r => r.meal === 'soir');
+
+  container.innerHTML = `
+    <div class="meal-section">
+      <div class="meal-header"><span class="icon">☀️</span> Midi · avec protéine animale</div>
+      ${midiRecipes.map(renderRecipeCard).join('')}
+    </div>
+    <div class="meal-section">
+      <div class="meal-header"><span class="icon">🌙</span> Soir · sans protéine animale</div>
+      ${soirRecipes.map(renderRecipeCard).join('')}
+    </div>
+  `;
+
+  // Attach events
+  document.querySelectorAll('.recipe-card').forEach(card => {
+    card.addEventListener('click', () => {
+      toggleRecipe(currentDay, card.dataset.recipeId);
+    });
+  });
+
+  document.querySelectorAll('.expand-desc').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const desc = btn.parentElement.querySelector('.description');
+      desc.classList.toggle('show');
+      btn.textContent = desc.classList.contains('show') ? '▲ Moins' : '▼ Plus';
+    });
+  });
+}
+
+function renderRecipeCard(recipe) {
+  const selected = isSelected(currentDay, recipe.id);
+  const v = getDayValidation(currentDay);
+  const proteinLabels = {
+    poulet: 'Poulet', boeuf: 'Bœuf', veau: 'Veau',
+    dinde: 'Dinde', cabillaud: 'Cabillaud', saumon: 'Saumon',
+    colin: 'Colin', merlu: 'Merlu', oeuf: 'Œuf', agneau: 'Agneau'
+  };
+
+  return `
+    <div class="recipe-card ${selected ? 'selected' : ''}" data-recipe-id="${recipe.id}">
+      <div class="top">
+        <div class="checkbox">${selected ? '✓' : ''}</div>
+        <div class="info">
+          <div class="name">${recipe.name}</div>
+          <div class="meta">
+            ⏱ ${recipe.prep_time}
+            ${recipe.meal === 'midi' ? `· <span class="protein-tag">${proteinLabels[recipe.protein] || recipe.protein}</span>` : ''}
+          </div>
+        </div>
+      </div>
+      <div class="description">${recipe.description}</div>
+      <div class="expand expand-desc">▼ Plus</div>
+    </div>
+  `;
+}
+
+function renderValidationBar() {
+  const week = getWeekValidation();
+  const countEl = document.getElementById('selectedCount');
+  const detailsEl = document.getElementById('selectedDetails');
+  const btn = document.getElementById('showListBtn');
+
+  countEl.textContent = `${week.totalRecipes} recette${week.totalRecipes > 1 ? 's' : ''}`;
+
+  if (week.totalRecipes === 0) {
+    detailsEl.textContent = 'Cliquez sur une recette pour la sélectionner';
+    btn.disabled = true;
+    return;
+  }
+
+  const details = [`${week.completedDays}/7 jours complets`];
+  if (week.proteinCount < 3) {
+    details.push(`⚠️ ${week.proteinCount}/3 protéines différentes`);
+  } else {
+    details.push(`✅ ${week.proteinCount} protéines`);
+  }
+  detailsEl.textContent = details.join(' · ');
+  btn.disabled = false;
+}
+
+function updateUI() {
+  renderDaysNav();
+  renderProteinLegend();
+  renderMeals();
+  renderValidationBar();
+  renderWeekProgressBanner();
+}
+
+function renderWeekProgressBanner() {
+  const week = getWeekValidation();
+  const banner = document.getElementById('weekBanner');
+  if (week.proteinCount >= 3 && week.completedDays === 7) {
+    banner.textContent = '🎉 Semaine complète ! Tous les repas sont planifiés avec au moins 3 protéines.';
+    banner.style.background = '#2e7d32';
+  } else if (week.proteinCount < 3 && week.totalRecipes > 0) {
+    banner.textContent = `⚠️ Pensez à varier les protéines : ${week.proteinCount}/3 minimum`;
+    banner.style.background = '#e65100';
+  } else {
+    banner.textContent = '📅 Sélectionnez les repas de votre enfant pour la semaine';
+    banner.style.background = '#4caf50';
+  }
+}
+
+// --- Liste de courses ---
+function buildShoppingList() {
+  const days = ['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'];
+  const ingredientMap = {};
+
+  days.forEach(day => {
+    const recipeIds = state[day] || [];
+    recipeIds.forEach(rid => {
+      const recipe = RECIPES.find(r => r.id === rid);
+      if (recipe) {
+        recipe.ingredients.forEach(ing => {
+          const key = ing.name + '|' + ing.lafourche_id;
+          if (!ingredientMap[key]) {
+            ingredientMap[key] = { name: ing.name, qty: ing.qty, lafourche_id: ing.lafourche_id, count: 0 };
+          }
+          ingredientMap[key].count++;
+        });
+      }
+    });
+  });
+
+  // Convert to array and merge qtys
+  return Object.values(ingredientMap).map(ing => {
+    // Scale quantity by count (simple heuristic)
+    const scaled = ing.count > 1 ? `${ing.qty} × ${ing.count}` : ing.qty;
+    return { ...ing, scaledQty: scaled };
+  }).sort((a, b) => a.name.localeCompare(b.name));
+}
+
+function showShoppingList() {
+  const list = buildShoppingList();
+  const modal = document.getElementById('listModal');
+  const content = document.getElementById('listContent');
+
+  if (list.length === 0) {
+    content.innerHTML = '<div class="empty-state"><div class="emoji">🛒</div><p>Aucun ingrédient sélectionné</p></div>';
+  } else {
+    const totalItems = list.length;
+    content.innerHTML = `
+      <p style="margin-bottom: 12px; color: #888; font-size: 14px;">${totalItems} produits · Prêt pour La Fourche</p>
+      <ul class="shopping-list">
+        ${list.map(item => `
+          <li>
+            <span>${item.name}</span>
+            <span class="qty">${item.scaledQty}</span>
+          </li>
+        `).join('')}
+      </ul>
+      <p style="margin-top: 16px; color: #888; font-size: 13px;">
+        💡 Envoyez-moi un message avec "courses" pour que je remplisse le panier La Fourche.
+      </p>
+      <button class="btn btn-primary" id="copyListBtn" style="margin-top: 12px; width: 100%;">📋 Copier la liste</button>
+    `;
+
+    document.getElementById('copyListBtn')?.addEventListener('click', () => {
+      const text = list.map(i => `${i.scaledQty} — ${i.name}`).join('\n');
+      navigator.clipboard.writeText(text).then(() => {
+        document.getElementById('copyListBtn').textContent = '✓ Copiée !';
+        setTimeout(() => {
+          document.getElementById('copyListBtn').textContent = '📋 Copier la liste';
+        }, 2000);
+      });
+    });
+  }
+
+  modal.classList.add('show');
+}
+
+// --- Init ---
+function renderAll() {
+  updateUI();
+}
+
+document.getElementById('showListBtn').addEventListener('click', showShoppingList);
+document.getElementById('closeModalBtn').addEventListener('click', () => {
+  document.getElementById('listModal').classList.remove('show');
+});
+document.getElementById('listModal').addEventListener('click', (e) => {
+  if (e.target === e.currentTarget) {
+    document.getElementById('listModal').classList.remove('show');
+  }
+});
+
+// Keyboard shortcut
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    document.getElementById('listModal').classList.remove('show');
+  }
+});
+
+renderAll();
+</script>
+</body>
+</html>
