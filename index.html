@@ -2,457 +2,530 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Petit Appétit · Menus bébé</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Petit Appétit · Swipe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
   <style>
-    :root {
-      --green: #4caf50;
-      --green-light: #e8f5e9;
-      --orange: #ff9800;
-      --blue: #1976d2;
-      --gray: #f5f5f5;
-      --text: #333;
-      --border: #e0e0e0;
-    }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--gray); color: var(--text); padding-bottom: 100px; }
-    header { background: white; border-bottom: 1px solid var(--border); padding: 16px 20px; position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; }
-    header h1 { font-size: 20px; font-weight: 700; color: var(--green); }
-    header .subtitle { font-size: 12px; color: #888; }
-    .container { max-width: 800px; margin: 0 auto; padding: 16px; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f0f2f5; height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
 
-    .week-banner { background: var(--green); color: white; padding: 12px 16px; border-radius: 12px; margin-bottom: 20px; font-weight: 600; font-size: 14px; }
-    .days-nav { display: flex; gap: 6px; margin-bottom: 20px; overflow-x: auto; padding-bottom: 4px; }
-    .day-btn { flex-shrink: 0; padding: 8px 16px; border-radius: 20px; border: 2px solid var(--border); background: white; cursor: pointer; font-size: 13px; font-weight: 600; transition: all .15s; }
-    .day-btn.active { border-color: var(--green); background: var(--green-light); color: var(--green); }
-    .day-btn.has-selections { border-color: var(--orange); background: #fff3e0; color: var(--orange); }
-    .day-btn.complete { border-color: var(--green); background: var(--green-light); color: var(--green); }
+    /* Header */
+    header { background: white; padding: 16px 20px; border-bottom: 1px solid #e8e8e8; text-align: center; position: relative; }
+    header h1 { font-size: 22px; font-weight: 800; }
+    header .subtitle { font-size: 13px; color: #888; margin-top: 2px; }
+    .progress-bar { position: absolute; bottom: 0; left: 0; height: 3px; background: #4caf50; transition: width .3s ease; }
 
-    .meal-section { margin-bottom: 20px; }
-    .meal-header { font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: #888; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
-    .meal-header .icon { font-size: 18px; }
-    .recipe-card { background: white; border-radius: 12px; border: 2px solid var(--border); padding: 14px 16px; margin-bottom: 10px; cursor: pointer; transition: all .15s; position: relative; }
-    .recipe-card.selected { border-color: var(--green); background: var(--green-light); }
-    .recipe-card .top { display: flex; align-items: center; gap: 10px; }
-    .recipe-card .checkbox { width: 22px; height: 22px; border-radius: 6px; border: 2px solid #ccc; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all .15s; font-size: 14px; color: white; }
-    .recipe-card.selected .checkbox { border-color: var(--green); background: var(--green); }
-    .recipe-card .info { flex: 1; }
-    .recipe-card .name { font-weight: 600; font-size: 15px; }
-    .recipe-card .meta { font-size: 12px; color: #888; margin-top: 2px; }
-    .recipe-card .protein-tag { font-size: 11px; background: #e3f2fd; color: var(--blue); padding: 2px 8px; border-radius: 10px; font-weight: 600; }
-    .recipe-card .description { font-size: 13px; color: #666; margin-top: 6px; display: none; }
-    .recipe-card .description.show { display: block; }
-    .recipe-card .expand { font-size: 12px; color: var(--blue); cursor: pointer; margin-top: 4px; }
+    /* Progress indicator */
+    .week-progress { display: flex; gap: 4px; padding: 10px 16px; background: white; border-bottom: 1px solid #e8e8e8; overflow-x: auto; }
+    .slot { flex-shrink: 0; width: 50px; text-align: center; font-size: 10px; color: #bbb; padding: 4px 0; border-radius: 6px; transition: all .2s; }
+    .slot .dot { width: 8px; height: 8px; border-radius: 50%; background: #e0e0e0; margin: 0 auto 2px; transition: all .2s; }
+    .slot.active { color: #333; }
+    .slot.active .dot { background: #4caf50; width: 10px; height: 10px; }
+    .slot.done { color: #4caf50; }
+    .slot.done .dot { background: #4caf50; }
+    .slot.pending { color: #bbb; }
+    .slot.pending .dot { background: #e0e0e0; }
 
-    .validation-bar { position: fixed; bottom: 0; left: 0; right: 0; background: white; border-top: 2px solid var(--border); padding: 12px 20px; display: flex; gap: 12px; align-items: center; z-index: 200; }
-    .validation-bar .count { font-weight: 700; font-size: 16px; color: var(--green); flex-shrink: 0; }
-    .validation-bar .details { font-size: 13px; color: #888; flex: 1; }
-    .btn { padding: 12px 24px; border-radius: 10px; border: none; font-weight: 700; font-size: 14px; cursor: pointer; transition: all .15s; }
-    .btn-primary { background: var(--green); color: white; }
-    .btn-primary:hover { background: #388e3c; }
-    .btn-primary:disabled { background: #ccc; cursor: not-allowed; }
-    .btn-secondary { background: var(--gray); color: var(--text); }
-    .btn-secondary:hover { background: #e0e0e0; }
+    /* Card container */
+    .card-container { flex: 1; display: flex; align-items: center; justify-content: center; padding: 16px; position: relative; overflow: hidden; }
 
-    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 300; align-items: center; justify-content: center; padding: 20px; }
+    /* Swipe card */
+    .stack { position: relative; width: 100%; max-width: 400px; height: 75vh; max-height: 600px; }
+    .card { position: absolute; width: 100%; height: 100%; background: white; border-radius: 20px; box-shadow: 0 4px 20px rgba(0,0,0,.08); overflow: hidden; transition: transform .15s; cursor: grab; user-select: none; touch-action: none; }
+    .card:active { cursor: grabbing; }
+
+    .card .emoji-section { height: 35%; background: linear-gradient(135deg, #e8f5e9, #c8e6c9); display: flex; align-items: center; justify-content: center; position: relative; }
+    .card .emoji-section .big-emoji { font-size: 72px; }
+    .card .emoji-section .meal-badge { position: absolute; top: 16px; left: 16px; padding: 4px 12px; border-radius: 12px; font-size: 11px; font-weight: 700; background: rgba(255,255,255,.9); }
+    .card .emoji-section .meal-badge.midi { color: #e65100; }
+    .card .emoji-section .meal-badge.soir { color: #1565c0; }
+    .card .emoji-section .time-badge { position: absolute; top: 16px; right: 16px; padding: 4px 12px; border-radius: 12px; font-size: 11px; font-weight: 600; background: rgba(0,0,0,.06); color: #666; }
+
+    .card .content { padding: 20px; height: 65%; display: flex; flex-direction: column; }
+    .card .content h2 { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+    .card .content .protein-tag { font-size: 12px; color: #1976d2; font-weight: 600; margin-bottom: 10px; }
+    .card .content .desc { font-size: 14px; color: #666; line-height: 1.5; margin-bottom: 12px; flex-shrink: 0; }
+
+    .card .content .ingredients-title { font-size: 13px; font-weight: 700; color: #333; margin-bottom: 6px; }
+    .card .content .ingredients { list-style: none; overflow-y: auto; flex: 1; }
+    .card .content .ingredients li { padding: 6px 0; border-bottom: 1px solid #f0f0f0; font-size: 13px; display: flex; justify-content: space-between; }
+    .card .content .ingredients li:last-child { border-bottom: none; }
+
+    /* Swipe hint overlays */
+    .swipe-hint { position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; pointer-events: none; opacity: 0; transition: opacity .2s; }
+    .swipe-hint.show { opacity: 1; }
+    .swipe-hint .hint-left, .swipe-hint .hint-right { font-size: 13px; font-weight: 700; padding: 8px 16px; border-radius: 12px; }
+    .swipe-hint .hint-left { background: #ffebee; color: #c62828; }
+    .swipe-hint .hint-right { background: #e8f5e9; color: #2e7d32; }
+
+    /* No more cards */
+    .empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; color: #888; text-align: center; padding: 20px; }
+    .empty-state .big { font-size: 64px; margin-bottom: 16px; }
+    .empty-state h2 { font-size: 20px; font-weight: 700; color: #333; margin-bottom: 8px; }
+    .empty-state p { font-size: 14px; margin-bottom: 20px; }
+    .empty-state button { padding: 14px 32px; border-radius: 12px; border: none; background: #4caf50; color: white; font-size: 16px; font-weight: 700; cursor: pointer; }
+
+    /* Shopping list modal */
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 300; padding: 20px; align-items: flex-end; }
     .modal-overlay.show { display: flex; }
-    .modal { background: white; border-radius: 16px; max-width: 600px; width: 100%; max-height: 80vh; overflow-y: auto; padding: 24px; }
+    .modal { background: white; border-radius: 20px 20px 0 0; width: 100%; max-height: 80vh; overflow-y: auto; padding: 24px; padding-bottom: 32px; }
     .modal h2 { font-size: 20px; margin-bottom: 16px; }
-    .modal .close { float: right; background: none; border: none; font-size: 24px; cursor: pointer; color: #888; }
-
     .shopping-list { list-style: none; }
-    .shopping-list li { padding: 10px 0; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
-    .shopping-list li:last-child { border-bottom: none; }
-    .shopping-list .qty { font-weight: 600; }
-
-    .empty-state { text-align: center; padding: 40px 20px; color: #888; }
-    .empty-state .emoji { font-size: 48px; margin-bottom: 12px; }
-    .empty-state p { font-size: 14px; }
-
-    .protein-legend { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
-    .protein-legend span { font-size: 11px; padding: 3px 10px; border-radius: 10px; background: #e3f2fd; color: var(--blue); font-weight: 600; }
-
-    /* Save indicator */
-    .saved-indicator { font-size: 12px; color: var(--green); opacity: 0; transition: opacity .3s; }
-    .saved-indicator.show { opacity: 1; }
+    .shopping-list li { padding: 10px 0; border-bottom: 1px solid #f0f0f0; display: flex; justify-content: space-between; }
+    .shopping-list li:last-child { border: none; }
+    .modal .btn { width: 100%; padding: 14px; border-radius: 12px; border: none; font-weight: 700; font-size: 16px; cursor: pointer; margin-top: 12px; }
+    .modal .btn-primary { background: #4caf50; color: white; }
+    .modal .btn-secondary { background: #f0f0f0; color: #333; }
   </style>
 </head>
 <body>
 
 <header>
-  <div>
-    <h1>🥣 Petit Appétit</h1>
-    <div class="subtitle">Menus pour bébé (2 ans) · La Fourche</div>
-  </div>
-  <div>
-    <span class="saved-indicator" id="savedIndicator">✓ Sauvegardé</span>
-  </div>
+  <h1>🥣 Petit Appétit</h1>
+  <div class="subtitle">Swipe pour choisir les repas de ton enfant</div>
+  <div class="progress-bar" id="progressBar" style="width:0%"></div>
 </header>
 
-<div class="container">
-  <div class="week-banner" id="weekBanner">📅 Semaine en cours</div>
+<div class="week-progress" id="weekProgress"></div>
 
-  <div class="days-nav" id="daysNav"></div>
-
-  <div id="proteinLegend" class="protein-legend"></div>
-
-  <div id="mealsContainer"></div>
-</div>
-
-<div class="validation-bar">
-  <div>
-    <div class="count" id="selectedCount">0 recette</div>
-    <div class="details" id="selectedDetails">Cliquez sur une recette pour la sélectionner</div>
-  </div>
-  <button class="btn btn-primary" id="showListBtn" disabled>🛒 Voir la liste</button>
-</div>
-
-<!-- Modal liste de courses -->
-<div class="modal-overlay" id="listModal">
-  <div class="modal">
-    <button class="close" id="closeModalBtn">&times;</button>
-    <h2>🛒 Votre liste de courses</h2>
-    <div id="listContent"></div>
+<div class="card-container" id="cardContainer">
+  <div class="stack" id="cardStack">
+    <!-- Cards are inserted here by JS -->
   </div>
 </div>
 
 <script src="recipes.js"></script>
 <script>
-// ====== APP ======
-const STORAGE_KEY = 'petit_appetit_selections';
-const WEEK_ID = 1;
+const DAYS = ['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'];
+const DAY_LABELS = { lundi:'Lun', mardi:'Mar', mercredi:'Mer', jeudi:'Jeu', vendredi:'Ven', samedi:'Sam', dimanche:'Dim' };
 
-// --- État ---
+// Build the flow: lundi midi, lundi soir, mardi midi, mardi soir, ...
+const FLOW = [];
+DAYS.forEach(day => {
+  FLOW.push({ day, meal: 'midi' });
+  FLOW.push({ day, meal: 'soir' });
+});
+
+// Current state: selections per day { day: { midi: recipeId|null, soir: recipeId|null } }
+const STORAGE_KEY = 'petit_appetit_swipe';
 let state = loadState();
-let currentDay = 'lundi';
+let currentSlot = findCurrentSlot();
+let isAnimating = false;
 
-// --- Persistance ---
+// --- Persistence ---
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      // Migrate: ensure all days exist
-      const days = ['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'];
-      days.forEach(d => { if (!parsed[d]) parsed[d] = []; });
-      return parsed;
-    }
+    if (raw) return JSON.parse(raw);
   } catch(e) {}
-  return { lundi:[], mardi:[], mercredi:[], jeudi:[], vendredi:[], samedi:[], dimanche:[] };
+  const s = {};
+  DAYS.forEach(d => { s[d] = { midi: null, soir: null }; });
+  return s;
 }
 
-function saveState(showIndicator = true) {
+function saveState() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  if (showIndicator) {
-    const el = document.getElementById('savedIndicator');
-    el.classList.add('show');
-    setTimeout(() => el.classList.remove('show'), 1500);
+}
+
+function findCurrentSlot() {
+  for (let i = 0; i < FLOW.length; i++) {
+    const { day, meal } = FLOW[i];
+    if (!state[day] || state[day][meal] === null) return i;
   }
-  updateUI();
+  return FLOW.length; // All done
 }
 
-// --- Helper ---
-function getRecipesByDay(day) {
-  // Midi: protéine animale requise, Soir: pas de protéine animale
-  return state[day] || [];
-}
-
-function toggleRecipe(day, recipeId) {
-  if (!state[day]) state[day] = [];
-  const idx = state[day].indexOf(recipeId);
-  if (idx >= 0) {
-    state[day].splice(idx, 1);
+// --- Get available recipes for a slot ---
+function getAvailableRecipes(day, meal) {
+  const all = RECIPES.filter(r => r.meal === meal);
+  
+  // Exclude already-selected recipes (same day, or protein already used)
+  if (meal === 'midi') {
+    // For midi: suggest one recipe, don't show the same protein twice in a row
+    // Actually, just show all midi recipes, user picks one
+    return all;
   } else {
-    state[day].push(recipeId);
+    return all;
   }
-  saveState();
 }
 
-function isSelected(day, recipeId) {
-  return state[day] && state[day].includes(recipeId);
-}
-
-function getDayRecipes() {
-  return getRecipesByDay(currentDay);
-}
-
-// --- Vérifications ---
-function getDayValidation(day) {
-  const selected = state[day] || [];
-  const recipes = RECIPES.filter(r => selected.includes(r.id));
-  const midi = recipes.filter(r => r.meal === 'midi');
-  const soir = recipes.filter(r => r.meal === 'soir');
-
-  const proteins = [...new Set(midi.map(r => r.protein))];
-  const hasProtein = midi.length > 0;
-  const hasDinner = soir.length > 0;
-
-  return {
-    total: selected.length,
-    midi: midi.length,
-    soir: soir.length,
-    hasProtein,
-    hasDinner,
-    proteinCount: proteins.length,
-    proteins
-  };
-}
-
-function getWeekValidation() {
-  const days = ['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'];
-  let allProteins = [];
-  let completedDays = 0;
-  let totalRecipes = 0;
-
-  days.forEach(day => {
-    const v = getDayValidation(day);
-    totalRecipes += v.total;
-    if (v.hasProtein && v.hasDinner) completedDays++;
-    allProteins.push(...v.proteins);
-  });
-
-  const uniqueProteins = [...new Set(allProteins)];
-  return { totalRecipes, completedDays, uniqueProteins, proteinCount: uniqueProteins.length };
-}
-
-// --- Rendu ---
-function renderDaysNav() {
-  const container = document.getElementById('daysNav');
-  const days = ['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'];
-  container.innerHTML = days.map(day => {
-    const v = getDayValidation(day);
-    let cls = 'day-btn';
-    if (day === currentDay) cls += ' active';
-    if (v.hasProtein && v.hasDinner) cls += ' complete';
-    else if (v.total > 0) cls += ' has-selections';
-    const emoji = v.hasProtein && v.hasDinner ? '✅' : v.total > 0 ? '🔶' : '○';
-    return `<button class="${cls}" data-day="${day}">${emoji} ${day.charAt(0).toUpperCase() + day.slice(1)}</button>`;
-  }).join('');
-
-  container.querySelectorAll('.day-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      currentDay = btn.dataset.day;
-      renderAll();
-    });
-  });
-}
-
-function renderProteinLegend() {
-  // Show legend of protein variety this week
-  const week = getWeekValidation();
-  const container = document.getElementById('proteinLegend');
-  if (week.uniqueProteins.length === 0) {
-    container.innerHTML = '';
-    return;
-  }
+function getProteinLabel(protein) {
   const labels = {
-    poulet: '🐔 Poulet', boeuf: '🐄 Bœuf', veau: '🐄 Veau',
+    poulet: '🐔 Poulet', boeuf: '🥩 Bœuf', veau: '🥩 Veau',
     dinde: '🦃 Dinde', cabillaud: '🐟 Cabillaud', saumon: '🐟 Saumon',
-    colin: '🐟 Colin', merlu: '🐟 Merlu', oeuf: '🥚 Œuf',
-    agneau: '🐑 Agneau'
+    colin: '🐟 Colin', merlu: '🐟 Merlu', oeuf: '🥚 Œuf', agneau: '🐑 Agneau'
   };
-  container.innerHTML = 'Protéines de la semaine : ' +
-    week.uniqueProteins.map(p => `<span>${labels[p] || p}</span>`).join('');
+  return labels[protein] || protein;
 }
 
-function renderMeals() {
-  const container = document.getElementById('mealsContainer');
-  const midiRecipes = RECIPES.filter(r => r.meal === 'midi');
-  const soirRecipes = RECIPES.filter(r => r.meal === 'soir');
-
-  container.innerHTML = `
-    <div class="meal-section">
-      <div class="meal-header"><span class="icon">☀️</span> Midi · avec protéine animale</div>
-      ${midiRecipes.map(renderRecipeCard).join('')}
-    </div>
-    <div class="meal-section">
-      <div class="meal-header"><span class="icon">🌙</span> Soir · sans protéine animale</div>
-      ${soirRecipes.map(renderRecipeCard).join('')}
-    </div>
-  `;
-
-  // Attach events
-  document.querySelectorAll('.recipe-card').forEach(card => {
-    card.addEventListener('click', () => {
-      toggleRecipe(currentDay, card.dataset.recipeId);
-    });
-  });
-
-  document.querySelectorAll('.expand-desc').forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const desc = btn.parentElement.querySelector('.description');
-      desc.classList.toggle('show');
-      btn.textContent = desc.classList.contains('show') ? '▲ Moins' : '▼ Plus';
-    });
-  });
+// --- Render progress dots ---
+function renderProgress() {
+  const container = document.getElementById('weekProgress');
+  container.innerHTML = FLOW.map((slot, i) => {
+    const { day, meal } = slot;
+    const sel = state[day] && state[day][meal];
+    const isActive = i === currentSlot;
+    const isDone = sel !== null;
+    const dayAbbr = DAY_LABELS[day];
+    const label = meal === 'midi' ? '☀️' : '🌙';
+    let cls = 'slot';
+    if (isDone) cls += ' done';
+    else if (isActive) cls += ' active';
+    else cls += ' pending';
+    return `<div class="${cls}"><div class="dot"></div>${dayAbbr} ${label}</div>`;
+  }).join('');
 }
 
-function renderRecipeCard(recipe) {
-  const selected = isSelected(currentDay, recipe.id);
-  const v = getDayValidation(currentDay);
-  const proteinLabels = {
-    poulet: 'Poulet', boeuf: 'Bœuf', veau: 'Veau',
-    dinde: 'Dinde', cabillaud: 'Cabillaud', saumon: 'Saumon',
-    colin: 'Colin', merlu: 'Merlu', oeuf: 'Œuf', agneau: 'Agneau'
-  };
+function renderProgressBar() {
+  const pct = currentSlot >= FLOW.length ? 100 : (currentSlot / FLOW.length * 100);
+  document.getElementById('progressBar').style.width = pct + '%';
+}
 
+// --- Card rendering ---
+function renderCard(recipe) {
+  if (!recipe) return '<div class="empty-state">Plus de recettes</div>';
+  
+  const mealBadge = recipe.meal === 'midi' 
+    ? '<span class="meal-badge midi">☀️ Midi</span>'
+    : '<span class="meal-badge soir">🌙 Soir</span>';
+  
+  const proteinHtml = recipe.meal === 'midi' 
+    ? `<div class="protein-tag">${getProteinLabel(recipe.protein)}</div>`
+    : '';
+  
+  const ingredientsHtml = recipe.ingredients.map(ing => 
+    `<li><span>${ing.name}</span><span style="color:#888">${ing.qty}</span></li>`
+  ).join('');
+  
   return `
-    <div class="recipe-card ${selected ? 'selected' : ''}" data-recipe-id="${recipe.id}">
-      <div class="top">
-        <div class="checkbox">${selected ? '✓' : ''}</div>
-        <div class="info">
-          <div class="name">${recipe.name}</div>
-          <div class="meta">
-            ⏱ ${recipe.prep_time}
-            ${recipe.meal === 'midi' ? `· <span class="protein-tag">${proteinLabels[recipe.protein] || recipe.protein}</span>` : ''}
-          </div>
-        </div>
+    <div class="card" id="currentCard">
+      <div class="emoji-section">
+        ${mealBadge}
+        <span class="time-badge">⏱ ${recipe.prep_time}</span>
+        <div class="big-emoji">${recipe.icon}</div>
       </div>
-      <div class="description">${recipe.description}</div>
-      <div class="expand expand-desc">▼ Plus</div>
+      <div class="content">
+        <h2>${recipe.name}</h2>
+        ${proteinHtml}
+        <div class="desc">${recipe.description}</div>
+        <div class="ingredients-title">🛒 Ingrédients</div>
+        <ul class="ingredients">${ingredientsHtml}</ul>
+      </div>
     </div>
   `;
 }
 
-function renderValidationBar() {
-  const week = getWeekValidation();
-  const countEl = document.getElementById('selectedCount');
-  const detailsEl = document.getElementById('selectedDetails');
-  const btn = document.getElementById('showListBtn');
-
-  countEl.textContent = `${week.totalRecipes} recette${week.totalRecipes > 1 ? 's' : ''}`;
-
-  if (week.totalRecipes === 0) {
-    detailsEl.textContent = 'Cliquez sur une recette pour la sélectionner';
-    btn.disabled = true;
+function showCurrentCard() {
+  const stack = document.getElementById('cardStack');
+  
+  if (currentSlot >= FLOW.length) {
+    // All done
+    stack.innerHTML = `
+      <div class="empty-state">
+        <div class="big">🎉</div>
+        <h2>Semaine complète !</h2>
+        <p>Tu as sélectionné tous les repas de la semaine pour ton enfant.</p>
+        <button onclick="showShoppingList()">🛒 Voir la liste de courses</button>
+        <button onclick="resetWeek()" style="margin-top:12px;background:#f0f0f0;color:#333">🔄 Recommencer</button>
+      </div>
+    `;
+    renderProgress();
+    renderProgressBar();
     return;
   }
-
-  const details = [`${week.completedDays}/7 jours complets`];
-  if (week.proteinCount < 3) {
-    details.push(`⚠️ ${week.proteinCount}/3 protéines différentes`);
-  } else {
-    details.push(`✅ ${week.proteinCount} protéines`);
+  
+  const { day, meal } = FLOW[currentSlot];
+  const available = getAvailableRecipes(day, meal);
+  
+  // Shuffle available recipes
+  const shuffled = [...available].sort(() => Math.random() - 0.5);
+  
+  if (shuffled.length === 0) {
+    stack.innerHTML = `<div class="empty-state"><div class="big">🤷</div><h2>Plus de recettes</h2></div>`;
+    return;
   }
-  detailsEl.textContent = details.join(' · ');
-  btn.disabled = false;
-}
-
-function updateUI() {
-  renderDaysNav();
-  renderProteinLegend();
-  renderMeals();
-  renderValidationBar();
-  renderWeekProgressBanner();
-}
-
-function renderWeekProgressBanner() {
-  const week = getWeekValidation();
-  const banner = document.getElementById('weekBanner');
-  if (week.proteinCount >= 3 && week.completedDays === 7) {
-    banner.textContent = '🎉 Semaine complète ! Tous les repas sont planifiés avec au moins 3 protéines.';
-    banner.style.background = '#2e7d32';
-  } else if (week.proteinCount < 3 && week.totalRecipes > 0) {
-    banner.textContent = `⚠️ Pensez à varier les protéines : ${week.proteinCount}/3 minimum`;
-    banner.style.background = '#e65100';
-  } else {
-    banner.textContent = '📅 Sélectionnez les repas de votre enfant pour la semaine';
-    banner.style.background = '#4caf50';
+  
+  // Show first recipe
+  const recipe = shuffled[0];
+  stack.innerHTML = `
+    <div class="swipe-hint" id="swipeHint">
+      <span class="hint-left">⤴️ Passer</span>
+      <span class="hint-right">Choisir ✅</span>
+    </div>
+    ${renderCard(recipe)}
+  `;
+  
+  // Day/meal label
+  const dayName = day.charAt(0).toUpperCase() + day.slice(1);
+  const mealName = meal === 'midi' ? 'Midi (avec protéine)' : 'Soir (végétarien)';
+  const subtitle = document.querySelector('.subtitle');
+  subtitle.textContent = `${dayName} · ${mealName}`;
+  
+  renderProgress();
+  renderProgressBar();
+  
+  // Show hint briefly
+  const hint = document.getElementById('swipeHint');
+  hint.classList.add('show');
+  setTimeout(() => hint.classList.remove('show'), 1500);
+  
+  // Attach gesture handlers
+  const card = document.getElementById('currentCard');
+  if (card) {
+    initSwipe(card, recipe);
   }
 }
 
-// --- Liste de courses ---
-function buildShoppingList() {
-  const days = ['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'];
-  const ingredientMap = {};
-
-  days.forEach(day => {
-    const recipeIds = state[day] || [];
-    recipeIds.forEach(rid => {
-      const recipe = RECIPES.find(r => r.id === rid);
-      if (recipe) {
-        recipe.ingredients.forEach(ing => {
-          const key = ing.name + '|' + ing.lafourche_id;
-          if (!ingredientMap[key]) {
-            ingredientMap[key] = { name: ing.name, qty: ing.qty, lafourche_id: ing.lafourche_id, count: 0 };
-          }
-          ingredientMap[key].count++;
-        });
+// --- Swipe logic ---
+function initSwipe(card, recipe) {
+  let startX = 0, startY = 0, currentX = 0, moving = false;
+  const THRESHOLD = 100; // px to trigger
+  
+  function onStart(x, y) {
+    startX = x;
+    startY = y;
+    currentX = 0;
+    moving = true;
+    card.style.transition = 'none';
+    card.style.transform = 'rotate(0deg)';
+  }
+  
+  function onMove(x, y) {
+    if (!moving) return;
+    const dx = x - startX;
+    currentX = dx;
+    const rot = dx * 0.05;
+    card.style.transform = `translateX(${dx}px) rotate(${rot}deg)`;
+    
+    // Show hint based on direction
+    const hint = document.getElementById('swipeHint');
+    if (hint) {
+      if (dx > 20) {
+        hint.querySelector('.hint-left').style.opacity = '0';
+        hint.querySelector('.hint-right').style.opacity = '1';
+      } else if (dx < -20) {
+        hint.querySelector('.hint-left').style.opacity = '1';
+        hint.querySelector('.hint-right').style.opacity = '0';
+      } else {
+        hint.querySelector('.hint-left').style.opacity = '0.5';
+        hint.querySelector('.hint-right').style.opacity = '0.5';
       }
+    }
+  }
+  
+  function onEnd() {
+    if (!moving) return;
+    moving = false;
+    
+    if (currentX > THRESHOLD) {
+      // SWIPE RIGHT = Select
+      selectRecipe(recipe);
+    } else if (currentX < -THRESHOLD) {
+      // SWIPE LEFT = Skip
+      skipRecipe();
+    } else {
+      // Snap back
+      card.style.transition = 'transform .3s ease';
+      card.style.transform = 'rotate(0deg) translateX(0)';
+    }
+  }
+  
+  // Mouse events
+  card.addEventListener('mousedown', (e) => {
+    e.preventDefault();
+    onStart(e.clientX, e.clientY);
+  });
+  document.addEventListener('mousemove', (e) => {
+    if (!moving) return;
+    e.preventDefault();
+    onMove(e.clientX, e.clientY);
+  });
+  document.addEventListener('mouseup', () => {
+    onEnd();
+  });
+  
+  // Touch events
+  card.addEventListener('touchstart', (e) => {
+    const t = e.touches[0];
+    onStart(t.clientX, t.clientY);
+  }, { passive: true });
+  card.addEventListener('touchmove', (e) => {
+    const t = e.touches[0];
+    onMove(t.clientX, t.clientY);
+  }, { passive: true });
+  card.addEventListener('touchend', () => {
+    onEnd();
+  }, { passive: true });
+  
+  // Button clicks too
+  // Add action buttons below
+  const btnContainer = document.createElement('div');
+  btnContainer.style.cssText = 'position:absolute;bottom:-56px;left:0;right:0;display:flex;gap:16px;justify-content:center;padding:0 20px;';
+  btnContainer.innerHTML = `
+    <button onclick="skipRecipe()" style="flex:1;padding:12px;border-radius:12px;border:none;background:#ffebee;color:#c62828;font-weight:700;font-size:15px;cursor:pointer">⤴️ Passer</button>
+    <button onclick="document.querySelector('#currentCard') && handleSelect()" style="flex:1;padding:12px;border-radius:12px;border:none;background:#e8f5e9;color:#2e7d32;font-weight:700;font-size:15px;cursor:pointer">✅ Choisir</button>
+  `;
+  card.closest('.stack').appendChild(btnContainer);
+}
+
+let currentRecipeData = null;
+
+function handleSelect() {
+  const card = document.getElementById('currentCard');
+  if (!card) return;
+  // Animate fly right
+  card.style.transition = 'transform .3s ease, opacity .3s ease';
+  card.style.transform = 'translateX(500px) rotate(15deg)';
+  card.style.opacity = '0';
+  setTimeout(() => selectRecipe(currentRecipeData), 300);
+}
+
+function selectRecipe(recipe) {
+  const { day, meal } = FLOW[currentSlot];
+  if (!state[day]) state[day] = { midi: null, soir: null };
+  state[day][meal] = recipe.id;
+  saveState();
+  
+  // Animate card away
+  const card = document.getElementById('currentCard');
+  if (card) {
+    card.style.transition = 'transform .3s ease, opacity .3s ease';
+    card.style.transform = 'translateX(500px) rotate(15deg)';
+    card.style.opacity = '0';
+  }
+  
+  // Remove buttons
+  const stack = document.getElementById('cardStack');
+  const btns = stack.querySelector('div:last-child');
+  if (btns && btns.tagName === 'DIV' && btns.children.length >= 2) btns.remove();
+  
+  setTimeout(() => {
+    currentSlot++;
+    showCurrentCard();
+  }, 300);
+}
+
+function skipRecipe() {
+  const card = document.getElementById('currentCard');
+  if (card) {
+    card.style.transition = 'transform .3s ease, opacity .3s ease';
+    card.style.transform = 'translateX(-500px) rotate(-15deg)';
+    card.style.opacity = '0';
+  }
+  
+  const stack = document.getElementById('cardStack');
+  const btns = stack.querySelector('div:last-child');
+  if (btns && btns.tagName === 'DIV' && btns.children.length >= 2) btns.remove();
+  
+  setTimeout(() => {
+    showCurrentCard();
+  }, 300);
+}
+
+// --- Shopping List ---
+function buildShoppingList() {
+  const ingredientMap = {};
+  
+  DAYS.forEach(day => {
+    ['midi', 'soir'].forEach(meal => {
+      const recipeId = state[day] && state[day][meal];
+      if (!recipeId) return;
+      const recipe = RECIPES.find(r => r.id === recipeId);
+      if (!recipe) return;
+      recipe.ingredients.forEach(ing => {
+        const key = ing.name + '|' + ing.lafourche_id;
+        if (!ingredientMap[key]) {
+          ingredientMap[key] = { name: ing.name, qty: ing.qty, lafourche_id: ing.lafourche_id, count: 0 };
+        }
+        ingredientMap[key].count++;
+      });
     });
   });
-
-  // Convert to array and merge qtys
-  return Object.values(ingredientMap).map(ing => {
-    // Scale quantity by count (simple heuristic)
-    const scaled = ing.count > 1 ? `${ing.qty} × ${ing.count}` : ing.qty;
-    return { ...ing, scaledQty: scaled };
-  }).sort((a, b) => a.name.localeCompare(b.name));
+  
+  return Object.values(ingredientMap).map(ing => ({
+    ...ing,
+    scaledQty: ing.count > 1 ? `${ing.qty} × ${ing.count}` : ing.qty
+  })).sort((a, b) => a.name.localeCompare(b.name));
 }
 
 function showShoppingList() {
   const list = buildShoppingList();
   const modal = document.getElementById('listModal');
   const content = document.getElementById('listContent');
-
+  
   if (list.length === 0) {
-    content.innerHTML = '<div class="empty-state"><div class="emoji">🛒</div><p>Aucun ingrédient sélectionné</p></div>';
+    content.innerHTML = '<p style="color:#888;text-align:center;padding:20px">Aucune recette sélectionnée</p>';
   } else {
-    const totalItems = list.length;
     content.innerHTML = `
-      <p style="margin-bottom: 12px; color: #888; font-size: 14px;">${totalItems} produits · Prêt pour La Fourche</p>
+      <p style="color:#888;margin-bottom:12px;font-size:14px">${list.length} produits · La Fourche</p>
       <ul class="shopping-list">
-        ${list.map(item => `
-          <li>
-            <span>${item.name}</span>
-            <span class="qty">${item.scaledQty}</span>
-          </li>
-        `).join('')}
+        ${list.map(i => `<li><span>${i.name}</span><span class="qty">${i.scaledQty}</span></li>`).join('')}
       </ul>
-      <p style="margin-top: 16px; color: #888; font-size: 13px;">
-        💡 Envoyez-moi un message avec "courses" pour que je remplisse le panier La Fourche.
-      </p>
-      <button class="btn btn-primary" id="copyListBtn" style="margin-top: 12px; width: 100%;">📋 Copier la liste</button>
+      <button class="btn btn-primary" onclick="copyList()">📋 Copier la liste</button>
+      <button class="btn btn-secondary" onclick="closeModal()">Fermer</button>
     `;
-
-    document.getElementById('copyListBtn')?.addEventListener('click', () => {
-      const text = list.map(i => `${i.scaledQty} — ${i.name}`).join('\n');
-      navigator.clipboard.writeText(text).then(() => {
-        document.getElementById('copyListBtn').textContent = '✓ Copiée !';
-        setTimeout(() => {
-          document.getElementById('copyListBtn').textContent = '📋 Copier la liste';
-        }, 2000);
-      });
-    });
   }
-
   modal.classList.add('show');
 }
 
-// --- Init ---
-function renderAll() {
-  updateUI();
+function copyList() {
+  const list = buildShoppingList();
+  const text = list.map(i => `${i.scaledQty} — ${i.name}`).join('\n');
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.querySelector('#listContent .btn-primary');
+    if (btn) { btn.textContent = '✓ Copiée !'; setTimeout(() => btn.textContent = '📋 Copier la liste', 2000); }
+  });
 }
 
-document.getElementById('showListBtn').addEventListener('click', showShoppingList);
-document.getElementById('closeModalBtn').addEventListener('click', () => {
+function closeModal() {
   document.getElementById('listModal').classList.remove('show');
+}
+
+function resetWeek() {
+  if (!confirm('Recommencer la semaine ?')) return;
+  state = {};
+  DAYS.forEach(d => { state[d] = { midi: null, soir: null }; });
+  saveState();
+  currentSlot = 0;
+  showCurrentCard();
+}
+
+// --- Init ---
+// Store current recipe data for button clicks
+document.addEventListener('click', (e) => {
+  // Store recipe data when card is shown
 });
+// Store recipe reference
+const origShow = showCurrentCard;
+showCurrentCard = function() {
+  if (currentSlot < FLOW.length) {
+    const { day, meal } = FLOW[currentSlot];
+    const available = getAvailableRecipes(day, meal);
+    const shuffled = [...available].sort(() => Math.random() - 0.5);
+    if (shuffled.length > 0) {
+      currentRecipeData = shuffled[0];
+    }
+  }
+  origShow.call(this);
+};
+showCurrentCard();
+
+// Close modal on overlay click
 document.getElementById('listModal').addEventListener('click', (e) => {
-  if (e.target === e.currentTarget) {
-    document.getElementById('listModal').classList.remove('show');
-  }
+  if (e.target === e.currentTarget) closeModal();
 });
-
-// Keyboard shortcut
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') {
-    document.getElementById('listModal').classList.remove('show');
-  }
+  if (e.key === 'Escape') closeModal();
 });
-
-renderAll();
 </script>
+
+<!-- Shopping List Modal -->
+<div class="modal-overlay" id="listModal">
+  <div class="modal">
+    <h2>🛒 Liste de courses</h2>
+    <div id="listContent"></div>
+  </div>
+</div>
+
 </body>
 </html>
