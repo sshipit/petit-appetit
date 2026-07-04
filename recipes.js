@@ -1,403 +1,427 @@
 // ============================================================
 // Base de données de recettes pour enfant de 2 ans
 // Protéine animale le midi (3+ différentes/semaine)
+// Saison: été (France, juillet)
 // ============================================================
-
-const PROTEIN_TYPES = ['poulet', 'bœuf', 'veau', 'dinde', 'cabillaud', 'saumon', 'colin', 'merlu', 'œuf', 'agneau'];
-
-const WEEKS = [
-  {
-    id: 1,
-    label: "Semaine 1",
-    days: ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
-  }
-];
 
 const RECIPES = [
   // ===== MIDI (avec protéine animale) =====
   {
     id: "midi-1",
-    name: "Poulet rôti, purée de carottes & riz",
+    name: "Poulet rôti, courgettes à la provençale & riz",
     meal: "midi",
     protein: "poulet",
+    icon: "🐔",
+    season: ["printemps", "ete"],
     prep_time: "30 min",
-    description: "Classique et doux pour bébé. Le poulet rôti est facile à mastiquer en petits morceaux.",
+    description: "Classique d'été. Les courgettes fondantes s'associent parfaitement au poulet.",
     ingredients: [
       { name: "Blanc de poulet bio", qty: "60g", lafourche_id: "poulet-blanc" },
-      { name: "Carottes", qty: "150g", lafourche_id: "carottes" },
+      { name: "Courgettes", qty: "150g", lafourche_id: "courgette" },
       { name: "Riz complet", qty: "40g", lafourche_id: "riz-complet" },
-      { name: "Huile d'olive", qty: "1 càc", lafourche_id: "huile-olive" }
-    ],
-    instructions: "Cuire le poulet à la poêle avec un filet d'huile. Cuire les carottes à la vapeur 15 min puis les écraser. Cuire le riz 12 min dans l'eau bouillante."
+      { name: "Huile d'olive", qty: "1 càc", lafourche_id: "huile-olive" },
+      { name: "Tomates cerises", qty: "4", lafourche_id: "tomates-cerises" }
+    ]
   },
   {
     id: "midi-2",
-    name: "Saumon vapeur, brocolis & pommes de terre",
+    name: "Saumon grillé, haricots verts & pommes de terre",
     meal: "midi",
     protein: "saumon",
+    icon: "🐟",
+    season: ["ete"],
     prep_time: "25 min",
-    description: "Riche en oméga-3, idéal pour le développement cérébral.",
+    description: "Riche en oméga-3, parfait pour le développement cérébral.",
     ingredients: [
       { name: "Dos de saumon bio", qty: "60g", lafourche_id: "saumon" },
-      { name: "Brocolis", qty: "100g", lafourche_id: "brocolis" },
-      { name: "Pommes de terre", qty: "100g", lafourche_id: "pdt" },
+      { name: "Haricots verts fins", qty: "100g", lafourche_id: "haricots-verts" },
+      { name: "Pommes de terre nouvelles", qty: "100g", lafourche_id: "pdt" },
       { name: "Huile de colza", qty: "1 càc", lafourche_id: "huile-colza" }
-    ],
-    instructions: "Cuire le saumon à la vapeur 8 min. Cuire les brocolis et pommes de terre à la vapeur 15 min. Écraser les pommes de terre, émietter le saumon."
+    ]
   },
   {
     id: "midi-3",
-    name: "Boulettes de bœuf, courgettes & pâtes",
+    name: "Boulettes bœuf, aubergine grillée & semoule",
     meal: "midi",
-    protein: "bœuf",
+    protein: "boeuf",
+    icon: "🥩",
+    season: ["ete"],
     prep_time: "25 min",
-    description: "Les boulettes sont faciles à attraper pour un petit qui mange seul.",
+    description: "L'aubergine se marie à merveille avec la viande. Les boulettes sont faciles à attraper.",
     ingredients: [
       { name: "Bœuf haché bio 5%", qty: "60g", lafourche_id: "boeuf-hache" },
-      { name: "Courgette", qty: "100g", lafourche_id: "courgette" },
-      { name: "Pâtes petites (coquillettes)", qty: "40g", lafourche_id: "pates-petites" },
+      { name: "Aubergine", qty: "100g", lafourche_id: "aubergine" },
+      { name: "Semoule fine", qty: "30g", lafourche_id: "semoule" },
       { name: "Huile d'olive", qty: "1 càc", lafourche_id: "huile-olive" }
-    ],
-    instructions: "Former des petites boulettes de bœuf, cuire à la poêle. Cuire les courgettes à la vapeur 10 min. Cuire les pâtes al dente."
+    ]
   },
   {
     id: "midi-4",
-    name: "Dinde émincée, épinards à la crème & semoule",
+    name: "Dinde, petits pois à la française & semoule",
     meal: "midi",
     protein: "dinde",
-    prep_time: "20 min",
-    description: "La dinde est une viande maigre, très digeste.",
+    icon: "🦃",
+    season: ["printemps", "ete"],
+    prep_time: "25 min",
+    description: "Les petits pois frais du jardin adoucis à la crème, une valeur sûre.",
     ingredients: [
       { name: "Escalope de dinde", qty: "60g", lafourche_id: "dinde" },
-      { name: "Épinards frais", qty: "100g", lafourche_id: "epinards" },
+      { name: "Petits pois", qty: "100g", lafourche_id: "petits-pois" },
       { name: "Semoule fine", qty: "30g", lafourche_id: "semoule" },
       { name: "Crème fraîche légère", qty: "1 càs", lafourche_id: "creme" }
-    ],
-    instructions: "Cuire la dinde à la poêle, émincer finement. Faire fondre les épinards 5 min à la poêle, ajouter la crème. Préparer la semoule selon instructions."
+    ]
   },
   {
     id: "midi-5",
-    name: "Cabillaud vapeur, potimarron & quinoa",
+    name: "Cabillaud vapeur, courgette & quinoa",
     meal: "midi",
     protein: "cabillaud",
-    prep_time: "25 min",
-    description: "Poisson blanc très digeste, peu d'arêtes.",
+    icon: "🐟",
+    season: ["ete"],
+    prep_time: "20 min",
+    description: "Poisson blanc très digeste, peu d'arêtes. Rapide à préparer.",
     ingredients: [
       { name: "Filet de cabillaud bio", qty: "60g", lafourche_id: "cabillaud" },
-      { name: "Potimarron", qty: "120g", lafourche_id: "potimarron" },
+      { name: "Courgette jaune", qty: "120g", lafourche_id: "courgette" },
       { name: "Quinoa", qty: "30g", lafourche_id: "quinoa" },
       { name: "Huile de colza", qty: "1 càc", lafourche_id: "huile-colza" }
-    ],
-    instructions: "Cuire le cabillaud à la vapeur 8 min. Cuire le potimarron à la vapeur puis écraser. Cuire le quinoa 12 min."
+    ]
   },
   {
     id: "midi-6",
-    name: "Œufs mollets, haricots verts & riz",
+    name: "Œufs mollets, tomates cerises & pâtes",
     meal: "midi",
-    protein: "œuf",
+    protein: "oeuf",
+    icon: "🥚",
+    season: ["ete"],
     prep_time: "20 min",
-    description: "L'œuf est une excellente source de protéines. Le jaune coulant plaît beaucoup aux petits.",
+    description: "Les tomates cerises rôties apportent une touche sucrée que les enfants adorent.",
     ingredients: [
       { name: "Œufs bio", qty: "2", lafourche_id: "oeufs" },
-      { name: "Haricots verts fins", qty: "100g", lafourche_id: "haricots-verts" },
-      { name: "Riz semi-complet", qty: "40g", lafourche_id: "riz" },
+      { name: "Tomates cerises", qty: "100g", lafourche_id: "tomates-cerises" },
+      { name: "Pâtes (coquillettes)", qty: "40g", lafourche_id: "pates-petites" },
       { name: "Huile d'olive", qty: "1 càc", lafourche_id: "huile-olive" }
-    ],
-    instructions: "Cuire les œufs 6 min dans l'eau bouillante. Cuire les haricots verts à la vapeur 12 min. Cuire le riz."
+    ]
   },
   {
     id: "midi-7",
-    name: "Merlu, épinards à la crème & quinoa",
+    name: "Merlu, poivrons grillés & quinoa",
     meal: "midi",
     protein: "merlu",
+    icon: "🐟",
+    season: ["ete"],
     prep_time: "25 min",
-    description: "Poisson blanc doux, peu d'arêtes, parfait pour les débuts.",
+    description: "Poisson doux aux saveurs méditerranéennes. Les poivrons bien cuits sont digestes.",
     ingredients: [
       { name: "Filet de merlu bio", qty: "60g", lafourche_id: "merlu" },
-      { name: "Épinards frais", qty: "100g", lafourche_id: "epinards" },
+      { name: "Poivron rouge", qty: "80g", lafourche_id: "poivron" },
       { name: "Quinoa", qty: "30g", lafourche_id: "quinoa" },
-      { name: "Crème fraîche légère", qty: "1 càs", lafourche_id: "creme" }
-    ],
-    instructions: "Cuire le merlu à la vapeur 7 min. Faire fondre les épinards 5 min, ajouter la crème. Cuire le quinoa."
+      { name: "Huile d'olive", qty: "1 càc", lafourche_id: "huile-olive" }
+    ]
   },
   {
     id: "midi-8",
-    name: "Sauté de poulet, patate douce & petits pois",
+    name: "Poulet curry doux, patate douce & riz",
     meal: "midi",
     protein: "poulet",
+    icon: "🐔",
+    season: ["ete", "automne"],
     prep_time: "30 min",
-    description: "La patate douce apporte une note sucrée naturelle qui plaît beaucoup.",
+    description: "Le curry doux n'est pas épicé, il parfume juste. La patate douce est un régal.",
     ingredients: [
       { name: "Aiguillettes de poulet", qty: "60g", lafourche_id: "poulet-blanc" },
       { name: "Patate douce", qty: "120g", lafourche_id: "patate-douce" },
-      { name: "Petits pois", qty: "80g", lafourche_id: "petits-pois" },
-      { name: "Huile d'olive", qty: "1 càc", lafourche_id: "huile-olive" }
-    ],
-    instructions: "Cuire le poulet à la poêle, couper en petits dés. Cuire la patate douce à la vapeur 15 min, écraser. Cuire les petits pois 5 min."
+      { name: "Riz semi-complet", qty: "40g", lafourche_id: "riz" },
+      { name: "Lait de coco bio", qty: "3cl", lafourche_id: "lait-coco" },
+      { name: "Curry doux", qty: "1 pincée", lafourche_id: "curry" }
+    ]
   },
   {
     id: "midi-9",
-    name: "Boulettes d'agneau, carottes & semoule",
+    name: "Dinde, poivrons & courgettes grillés, riz",
     meal: "midi",
-    protein: "agneau",
-    prep_time: "30 min",
-    description: "L'agneau pour varier les protéines, une viande savoureuse.",
+    protein: "dinde",
+    icon: "🦃",
+    season: ["ete"],
+    prep_time: "25 min",
+    description: "Un plat coloré et estival qui donne envie. Légumes du soleil rôtis.",
     ingredients: [
-      { name: "Agneau haché bio", qty: "60g", lafourche_id: "agneau-hache" },
-      { name: "Carottes", qty: "150g", lafourche_id: "carottes" },
-      { name: "Semoule fine", qty: "30g", lafourche_id: "semoule" },
+      { name: "Escalope de dinde", qty: "60g", lafourche_id: "dinde" },
+      { name: "Poivron jaune", qty: "60g", lafourche_id: "poivron" },
+      { name: "Courgette", qty: "80g", lafourche_id: "courgette" },
+      { name: "Riz complet", qty: "40g", lafourche_id: "riz-complet" },
       { name: "Huile d'olive", qty: "1 càc", lafourche_id: "huile-olive" }
-    ],
-    instructions: "Former des boulettes d'agneau, cuire à la poêle 8 min. Cuire les carottes à la vapeur, écraser. Préparer la semoule."
+    ]
   },
   {
     id: "midi-10",
-    name: "Omelette, courgettes râpées & pommes de terre",
+    name: "Omelette, fenouil braisé & pommes de terre",
     meal: "midi",
-    protein: "œuf",
-    prep_time: "20 min",
-    description: "L'omelette est facile à manger en petits morceaux pour les mains encore maladroites.",
+    protein: "oeuf",
+    icon: "🥚",
+    season: ["ete"],
+    prep_time: "25 min",
+    description: "Le fenouil braisé perd son anis et devient doux comme un fond d'artichaut.",
     ingredients: [
       { name: "Œufs bio", qty: "2", lafourche_id: "oeufs" },
-      { name: "Courgettes", qty: "100g", lafourche_id: "courgette" },
+      { name: "Fenouil", qty: "100g", lafourche_id: "fenouil" },
       { name: "Pommes de terre", qty: "100g", lafourche_id: "pdt" },
       { name: "Huile d'olive", qty: "1 càc", lafourche_id: "huile-olive" }
-    ],
-    instructions: "Battre les œufs, cuire l'omelette à la poêle. Râper les courgettes et les faire revenir 5 min. Cuire les pommes de terre à la vapeur."
+    ]
   },
   {
     id: "midi-11",
-    name: "Colin, purée de panais & pâtes",
+    name: "Colin, carottes & betterave, semoule",
     meal: "midi",
     protein: "colin",
+    icon: "🐟",
+    season: ["ete"],
     prep_time: "25 min",
-    description: "Le panais a une saveur douce légèrement sucrée qui familiarise bébé aux légumes oubliés.",
+    description: "La betterave crue râpée apporte couleur et douceur. Les enfants adorent le rose !",
     ingredients: [
       { name: "Filet de colin bio", qty: "60g", lafourche_id: "colin" },
-      { name: "Panais", qty: "120g", lafourche_id: "panais" },
-      { name: "Pâtes (tortellinis)", qty: "40g", lafourche_id: "pates" },
+      { name: "Carottes", qty: "80g", lafourche_id: "carottes" },
+      { name: "Betterave crue", qty: "60g", lafourche_id: "betterave" },
+      { name: "Semoule fine", qty: "30g", lafourche_id: "semoule" },
       { name: "Huile de colza", qty: "1 càc", lafourche_id: "huile-colza" }
-    ],
-    instructions: "Cuire le colin à la vapeur 7 min. Cuire le panais à la vapeur, écraser en purée. Cuire les pâtes."
+    ]
   },
   {
     id: "midi-12",
-    name: "Blanquette de veau simplifiée carottes & riz",
+    name: "Brochette de poulet, salade de concombre & riz",
     meal: "midi",
-    protein: "veau",
-    prep_time: "35 min",
-    description: "Version simplifiée de la blanquette, sans vin ni bouillon trop salé.",
-    ingredients: [
-      { name: "Veau (tendron/épaule)", qty: "60g", lafourche_id: "veau" },
-      { name: "Carottes", qty: "100g", lafourche_id: "carottes" },
-      { name: "Riz complet", qty: "40g", lafourche_id: "riz-complet" },
-      { name: "Crème fraîche légère", qty: "1 càs", lafourche_id: "creme" },
-      { name: "Huile d'olive", qty: "1 càc", lafourche_id: "huile-olive" }
-    ],
-    instructions: "Couper le veau en petits dés, le faire revenir dans l'huile. Ajouter un peu d'eau et laisser mijoter 20 min avec les carottes coupées. Ajouter la crème en fin de cuisson. Cuire le riz."
-  },
-  {
-    id: "midi-13",
-    name: "Dinde, courge butternut & quinoa",
-    meal: "midi",
-    protein: "dinde",
-    prep_time: "30 min",
-    description: "Le butternut a une texture fondante idéale pour les purées de bébé.",
-    ingredients: [
-      { name: "Escalope de dinde", qty: "60g", lafourche_id: "dinde" },
-      { name: "Courge butternut", qty: "120g", lafourche_id: "butternut" },
-      { name: "Quinoa", qty: "30g", lafourche_id: "quinoa" },
-      { name: "Huile d'olive", qty: "1 càc", lafourche_id: "huile-olive" }
-    ],
-    instructions: "Cuire la dinde à la poêle, émincer. Cuire le butternut à la vapeur 15 min, écraser. Cuire le quinoa."
-  },
-  {
-    id: "midi-14",
-    name: "Poisson blanc, purée de chou-fleur & riz",
-    meal: "midi",
-    protein: "cabillaud",
+    protein: "poulet",
+    icon: "🐔",
+    season: ["ete"],
     prep_time: "25 min",
-    description: "Le chou-fleur bien cuit est très digeste et se marie bien au poisson.",
+    description: "Les brochettes amusent les petits. Le concombre râpé est très rafraîchissant.",
     ingredients: [
-      { name: "Filet de cabillaud bio", qty: "60g", lafourche_id: "cabillaud" },
-      { name: "Chou-fleur", qty: "120g", lafourche_id: "chou-fleur" },
-      { name: "Riz semi-complet", qty: "40g", lafourche_id: "riz" },
-      { name: "Huile de colza", qty: "1 càc", lafourche_id: "huile-colza" }
-    ],
-    instructions: "Cuire le poisson à la vapeur 8 min. Cuire le chou-fleur à la vapeur 12 min, écraser. Cuire le riz."
-  },
-  {
-    id: "midi-15",
-    name: "Bœuf braisé, purée de céleri-rave & pâtes",
-    meal: "midi",
-    protein: "bœuf",
-    prep_time: "35 min",
-    description: "Bœuf longuement mijoté pour une texture fondante qu'aucune petite dent ne craint.",
-    ingredients: [
-      { name: "Bœuf à braiser bio", qty: "60g", lafourche_id: "boeuf-braise" },
-      { name: "Céleri-rave", qty: "100g", lafourche_id: "celeri-rave" },
-      { name: "Pâtes (coquillettes)", qty: "40g", lafourche_id: "pates-petites" },
-      { name: "Huile d'olive", qty: "1 càc", lafourche_id: "huile-olive" }
-    ],
-    instructions: "Couper le bœuf en petits dés, le faire revenir dans l'huile. Ajouter un peu d'eau, couvrir et laisser mijoter 25 min à feu doux. Cuire le céleri-rave à la vapeur, écraser. Cuire les pâtes."
+      { name: "Aiguillettes de poulet", qty: "60g", lafourche_id: "poulet-blanc" },
+      { name: "Concombre", qty: "80g", lafourche_id: "concombre" },
+      { name: "Riz complet", qty: "40g", lafourche_id: "riz-complet" },
+      { name: "Huile d'olive", qty: "1 càc", lafourche_id: "huile-olive" },
+      { name: "Yaourt nature bio", qty: "1 càs", lafourche_id: "yaourt-nature" }
+    ]
   },
 
   // ===== SOIR (sans protéine animale) =====
   {
     id: "soir-1",
-    name: "Potiron-lentilles corail & riz",
+    name: "Purée de pois chiches & carotte, pain",
     meal: "soir",
-    protein: "legumineuses",
-    prep_time: "25 min",
-    description: "Les lentilles corail cuisent vite et apportent du fer végétal.",
-    ingredients: [
-      { name: "Potiron", qty: "150g", lafourche_id: "potiron" },
-      { name: "Lentilles corail bio", qty: "30g", lafourche_id: "lentilles-corail" },
-      { name: "Riz complet", qty: "30g", lafourche_id: "riz-complet" },
-      { name: "Huile d'olive", qty: "1 càc", lafourche_id: "huile-olive" }
-    ],
-    instructions: "Cuire le potiron à la vapeur 12 min. Cuire les lentilles corail 10 min dans l'eau. Cuire le riz. Mixer le tout avec un filet d'huile."
-  },
-  {
-    id: "soir-2",
-    name: "Gratin de pâtes au fromage & brocolis",
-    meal: "soir",
-    protein: "fromage",
-    prep_time: "25 min",
-    description: "Un plat réconfortant qui fait toujours l'unanimité.",
-    ingredients: [
-      { name: "Pâtes (macaronis)", qty: "40g", lafourche_id: "pates" },
-      { name: "Brocolis", qty: "100g", lafourche_id: "brocolis" },
-      { name: "Fromage râpé (emmental)", qty: "20g", lafourche_id: "emmental" },
-      { name: "Lait entier bio", qty: "10cl", lafourche_id: "lait" },
-      { name: "Beurre", qty: "10g", lafourche_id: "beurre" }
-    ],
-    instructions: "Cuire les pâtes. Cuire les brocolis à la vapeur. Mélanger avec le lait, le fromage et le beurre. Gratiner 5 min au four."
-  },
-  {
-    id: "soir-3",
-    name: "Soupe de légumes d'hiver & pain",
-    meal: "soir",
-    protein: "produit-laitier",
-    prep_time: "30 min",
-    description: "Une soupe réconfortante, idéale pour un dîner léger.",
-    ingredients: [
-      { name: "Poireaux", qty: "1", lafourche_id: "poireau" },
-      { name: "Pommes de terre", qty: "100g", lafourche_id: "pdt" },
-      { name: "Carottes", qty: "100g", lafourche_id: "carottes" },
-      { name: "Pain de campagne bio", qty: "1 tranche", lafourche_id: "pain" },
-      { name: "Fromage blanc bio", qty: "1 pot", lafourche_id: "fromage-blanc" },
-      { name: "Huile d'olive", qty: "1 càc", lafourche_id: "huile-olive" }
-    ],
-    instructions: "Couper les légumes, les cuire 20 min dans l'eau. Mixer avec un filet d'huile. Servir avec du pain et un fromage blanc."
-  },
-  {
-    id: "soir-4",
-    name: "Purée de pois chiches & carottes, pain",
-    meal: "soir",
-    protein: "legumineuses",
-    prep_time: "10 min (si pois chiches cuits)",
-    description: "Le pois chiche apporte des protéines végétales et une texture que les enfants adorent.",
+    icon: "🌙",
+    season: ["ete"],
+    prep_time: "15 min",
+    description: "Les pois chiches apportent des protéines végétales et une texture onctueuse.",
     ingredients: [
       { name: "Pois chiches cuits bio", qty: "80g", lafourche_id: "pois-chiches" },
       { name: "Carottes", qty: "100g", lafourche_id: "carottes" },
       { name: "Pain de campagne", qty: "1 tranche", lafourche_id: "pain" },
       { name: "Huile d'olive", qty: "1 càc", lafourche_id: "huile-olive" },
-      { name: "Yaourt nature bio", qty: "1", lafourche_id: "yaourt-nature" }
-    ],
-    instructions: "Cuire les carottes à la vapeur 15 min. Mixer avec les pois chiches et un filet d'huile. Servir avec du pain et un yaourt."
+      { name: "Fromage blanc bio", qty: "1 pot", lafourche_id: "fromage-blanc" }
+    ]
+  },
+  {
+    id: "soir-2",
+    name: "Gratin de courgettes au fromage & riz",
+    meal: "soir",
+    icon: "🌙",
+    season: ["ete"],
+    prep_time: "25 min",
+    description: "Un gratin léger et savoureux pour valoriser les légumes d'été.",
+    ingredients: [
+      { name: "Courgettes", qty: "150g", lafourche_id: "courgette" },
+      { name: "Riz rond", qty: "30g", lafourche_id: "riz-rond" },
+      { name: "Fromage râpé (emmental)", qty: "15g", lafourche_id: "emmental" },
+      { name: "Lait entier bio", qty: "10cl", lafourche_id: "lait" },
+      { name: "Huile d'olive", qty: "1 càc", lafourche_id: "huile-olive" }
+    ]
+  },
+  {
+    id: "soir-3",
+    name: "Soupe froide concombre-menthe & pain",
+    meal: "soir",
+    icon: "🌙",
+    season: ["ete"],
+    prep_time: "10 min",
+    description: "Un gaspacho tout doux, hyper rafraîchissant pour les soirs d'été.",
+    ingredients: [
+      { name: "Concombre", qty: "150g", lafourche_id: "concombre" },
+      { name: "Yaourt nature bio", qty: "1", lafourche_id: "yaourt-nature" },
+      { name: "Menthe fraîche", qty: "2 feuilles", lafourche_id: "menthe" },
+      { name: "Pain de campagne", qty: "1 tranche", lafourche_id: "pain" },
+      { name: "Huile d'olive", qty: "1 càc", lafourche_id: "huile-olive" }
+    ]
+  },
+  {
+    id: "soir-4",
+    name: "Purée de lentilles corail, courgette & riz",
+    meal: "soir",
+    icon: "🌙",
+    season: ["ete"],
+    prep_time: "20 min",
+    description: "Les lentilles corail cuisent vite et apportent du fer végétal facilement.",
+    ingredients: [
+      { name: "Lentilles corail bio", qty: "30g", lafourche_id: "lentilles-corail" },
+      { name: "Courgette", qty: "100g", lafourche_id: "courgette" },
+      { name: "Riz complet", qty: "30g", lafourche_id: "riz-complet" },
+      { name: "Huile d'olive", qty: "1 càc", lafourche_id: "huile-olive" }
+    ]
   },
   {
     id: "soir-5",
-    name: "Poêlée de légumes & quinoa",
+    name: "Poivrons farcis au quinoa & fromage",
     meal: "soir",
-    protein: "legumineuses",
-    prep_time: "20 min",
-    description: "Un assortiment de légumes de sauteur pour faire le plein de fibres.",
+    icon: "🌙",
+    season: ["ete"],
+    prep_time: "30 min",
+    description: "Le poivron farci se tient bien en main et se déguste en petits morceaux.",
     ingredients: [
-      { name: "Courgette", qty: "80g", lafourche_id: "courgette" },
-      { name: "Poivron rouge", qty: "50g", lafourche_id: "poivron" },
-      { name: "Haricots verts", qty: "60g", lafourche_id: "haricots-verts" },
+      { name: "Poivron rouge", qty: "1", lafourche_id: "poivron" },
       { name: "Quinoa", qty: "30g", lafourche_id: "quinoa" },
-      { name: "Huile d'olive", qty: "1 càc", lafourche_id: "huile-olive" },
-      { name: "Petit suisse", qty: "1", lafourche_id: "petit-suisse" }
-    ],
-    instructions: "Couper les légumes en petits dés, les faire revenir 10 min à la poêle. Cuire le quinoa. Mélanger. Servir avec un petit suisse."
+      { name: "Ricotta bio", qty: "30g", lafourche_id: "ricotta" },
+      { name: "Tomate fraîche", qty: "1/2", lafourche_id: "tomate" },
+      { name: "Huile d'olive", qty: "1 càc", lafourche_id: "huile-olive" }
+    ]
   },
   {
     id: "soir-6",
-    name: "Velouté de panais & pomme, fromage blanc",
+    name: "Velouté de courgette & pomme de terre",
     meal: "soir",
-    protein: "produit-laitier",
-    prep_time: "25 min",
-    description: "La pomme ajoutée au velouté apporte une touche sucrée naturelle qui masque l'amertume.",
+    icon: "🌙",
+    season: ["ete"],
+    prep_time: "20 min",
+    description: "Un velouté tout doux, idéal pour les soirs de forte chaleur.",
     ingredients: [
-      { name: "Panais", qty: "150g", lafourche_id: "panais" },
-      { name: "Pomme bio", qty: "1/2", lafourche_id: "pomme" },
+      { name: "Courgettes", qty: "150g", lafourche_id: "courgette" },
+      { name: "Pommes de terre", qty: "80g", lafourche_id: "pdt" },
       { name: "Fromage blanc bio", qty: "1 pot", lafourche_id: "fromage-blanc" },
-      { name: "Huile de colza", qty: "1 càc", lafourche_id: "huile-colza" }
-    ],
-    instructions: "Cuire le panais et la pomme à la vapeur 15 min. Mixer avec l'huile. Servir tiède avec un fromage blanc."
+      { name: "Huile d'olive", qty: "1 càc", lafourche_id: "huile-olive" }
+    ]
   },
   {
     id: "soir-7",
-    name: "Purée de patate douce & lait de coco",
+    name: "Salade de pâtes, tomates cerises & mozzarella",
     meal: "soir",
-    protein: "legumineuses",
-    prep_time: "20 min",
-    description: "Crémeux et légèrement exotique, une valeur sûre.",
+    icon: "🌙",
+    season: ["ete"],
+    prep_time: "15 min",
+    description: "Une salade complète et colorée qui se mange tiède ou froide.",
     ingredients: [
-      { name: "Patate douce", qty: "200g", lafourche_id: "patate-douce" },
-      { name: "Lait de coco bio", qty: "5cl", lafourche_id: "lait-coco" },
-      { name: "Lentilles corail", qty: "20g", lafourche_id: "lentilles-corail" },
-      { name: "Petit suisse", qty: "1", lafourche_id: "petit-suisse" }
-    ],
-    instructions: "Cuire la patate douce à la vapeur 15 min. Cuire les lentilles corail 8 min. Mixer ensemble avec le lait de coco."
+      { name: "Pâtes (tortellinis)", qty: "40g", lafourche_id: "pates" },
+      { name: "Tomates cerises", qty: "80g", lafourche_id: "tomates-cerises" },
+      { name: "Mozzarella di bufala", qty: "30g", lafourche_id: "mozzarella" },
+      { name: "Basilic frais", qty: "2 feuilles", lafourche_id: "basilic" },
+      { name: "Huile d'olive", qty: "1 càc", lafourche_id: "huile-olive" }
+    ]
   },
   {
     id: "soir-8",
-    name: "Riz au lait & compote pomme-banane",
+    name: "Riz au lait & compote pêche-abricot",
     meal: "soir",
-    protein: "produit-laitier",
-    prep_time: "30 min",
-    description: "Un dîner doux et régressif, les soirs où bébé est fatigué.",
+    icon: "🌙",
+    season: ["ete"],
+    prep_time: "25 min",
+    description: "Un dîner doux pour les soirs où bébé est fatigué. La pêche est un fruit d'été.",
     ingredients: [
       { name: "Riz rond bio", qty: "30g", lafourche_id: "riz-rond" },
       { name: "Lait entier bio", qty: "20cl", lafourche_id: "lait" },
-      { name: "Pomme bio", qty: "1", lafourche_id: "pomme" },
-      { name: "Banane bio", qty: "1/2", lafourche_id: "banane" }
-    ],
-    instructions: "Cuire le riz dans le lait 20 min à feu doux. Éplucher et cuire la pomme 8 min, écraser avec la banane. Servir le riz au lait tiède avec la compote."
+      { name: "Pêche bio", qty: "1", lafourche_id: "peche" },
+      { name: "Abricot bio", qty: "2", lafourche_id: "abricot" }
+    ]
   },
   {
     id: "soir-9",
-    name: "Gnocchis, épinards & ricotta",
+    name: "Gnocchis, tomate & basilic",
     meal: "soir",
-    protein: "fromage",
+    icon: "🌙",
+    season: ["ete"],
     prep_time: "15 min",
     description: "Les gnocchis fondent en bouche, parfaits pour les petites dents.",
     ingredients: [
       { name: "Gnocchis bio", qty: "80g", lafourche_id: "gnocchis" },
-      { name: "Épinards frais", qty: "80g", lafourche_id: "epinards" },
-      { name: "Ricotta bio", qty: "30g", lafourche_id: "ricotta" },
+      { name: "Tomates fraîches", qty: "1", lafourche_id: "tomate" },
+      { name: "Basilic frais", qty: "2 feuilles", lafourche_id: "basilic" },
       { name: "Huile d'olive", qty: "1 càc", lafourche_id: "huile-olive" }
-    ],
-    instructions: "Cuire les gnocchis 2 min dans l'eau bouillante. Faire fondre les épinards 5 min. Mélanger avec la ricotta."
+    ]
   },
   {
     id: "soir-10",
-    name: "Purée de lentilles vertes, carottes & riz",
+    name: "Purée de petits pois, menthe & semoule",
     meal: "soir",
-    protein: "legumineuses",
-    prep_time: "30 min",
-    description: "Les lentilles vertes sont plus fermes, idéales pour apprendre à mâcher.",
+    icon: "🌙",
+    season: ["ete"],
+    prep_time: "15 min",
+    description: "La menthe rehausse le goût des petits pois sans les rendre forts.",
     ingredients: [
-      { name: "Lentilles vertes bio", qty: "30g", lafourche_id: "lentilles-vertes" },
-      { name: "Carottes", qty: "100g", lafourche_id: "carottes" },
-      { name: "Riz complet", qty: "30g", lafourche_id: "riz-complet" },
+      { name: "Petits pois", qty: "120g", lafourche_id: "petits-pois" },
+      { name: "Semoule fine", qty: "30g", lafourche_id: "semoule" },
+      { name: "Menthe fraîche", qty: "2 feuilles", lafourche_id: "menthe" },
+      { name: "Fromage blanc bio", qty: "1 pot", lafourche_id: "fromage-blanc" },
+      { name: "Huile de colza", qty: "1 càc", lafourche_id: "huile-colza" }
+    ]
+  },
+  {
+    id: "soir-11",
+    name: "Poêlée de légumes d'été & quinoa",
+    meal: "soir",
+    icon: "🌙",
+    season: ["ete"],
+    prep_time: "20 min",
+    description: "Un assortiment de légumes colorés pour faire le plein de vitamines.",
+    ingredients: [
+      { name: "Courgette", qty: "60g", lafourche_id: "courgette" },
+      { name: "Poivron rouge", qty: "50g", lafourche_id: "poivron" },
+      { name: "Aubergine", qty: "50g", lafourche_id: "aubergine" },
+      { name: "Quinoa", qty: "30g", lafourche_id: "quinoa" },
       { name: "Huile d'olive", qty: "1 càc", lafourche_id: "huile-olive" },
-      { name: "Yaourt nature bio", qty: "1", lafourche_id: "yaourt-nature" }
-    ],
-    instructions: "Cuire les lentilles 20 min. Cuire les carottes à la vapeur. Cuire le riz. Mixer grossièrement avec l'huile, garder un peu de texture."
+      { name: "Petit suisse", qty: "1", lafourche_id: "petit-suisse" }
+    ]
+  },
+  {
+    id: "soir-12",
+    name: "Taboulé de chou-fleur & tomate",
+    meal: "soir",
+    icon: "🌙",
+    season: ["ete"],
+    prep_time: "10 min",
+    description: "Le chou-fleur râpé remplace la semoule, frais et croquant. Cru, il garde ses vitamines.",
+    ingredients: [
+      { name: "Chou-fleur", qty: "100g", lafourche_id: "chou-fleur" },
+      { name: "Tomate fraîche", qty: "1/2", lafourche_id: "tomate" },
+      { name: "Concombre", qty: "50g", lafourche_id: "concombre" },
+      { name: "Huile d'olive", qty: "1 càc", lafourche_id: "huile-olive" },
+      { name: "Fromage blanc bio", qty: "1 pot", lafourche_id: "fromage-blanc" }
+    ]
+  },
+  {
+    id: "soir-13",
+    name: "Purée de patate douce & lait de coco",
+    meal: "soir",
+    icon: "🌙",
+    season: ["ete", "automne"],
+    prep_time: "20 min",
+    description: "Crémeuse et légèrement exotique, une valeur sûre pour les soirs d'été.",
+    ingredients: [
+      { name: "Patate douce", qty: "200g", lafourche_id: "patate-douce" },
+      { name: "Lait de coco bio", qty: "5cl", lafourche_id: "lait-coco" },
+      { name: "Petit suisse", qty: "1", lafourche_id: "petit-suisse" }
+    ]
+  },
+  {
+    id: "soir-14",
+    name: "Melon & jambon cru, salade verte, pain",
+    meal: "soir",
+    icon: "🌙",
+    season: ["ete"],
+    prep_time: "10 min",
+    description: "Le melon est juteux et sucré, parfait pour les chaudes soirées d'été. Jambon coupé fin.",
+    ingredients: [
+      { name: "Melon bio", qty: "100g", lafourche_id: "melon" },
+      { name: "Jambon cru tranché fin", qty: "20g", lafourche_id: "jambon-cru" },
+      { name: "Salade verte", qty: "30g", lafourche_id: "salade" },
+      { name: "Pain de campagne", qty: "1 tranche", lafourche_id: "pain" },
+      { name: "Huile d'olive", qty: "1 càc", lafourche_id: "huile-olive" }
+    ]
   }
 ];
